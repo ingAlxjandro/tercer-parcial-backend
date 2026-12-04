@@ -15,6 +15,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { UpdateStockDto } from './dto/update-stock.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/decorators/current-user.decorator';
@@ -86,5 +87,39 @@ export class ProductosController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.productosService.remove(id, user);
+  }
+
+  @Patch(':id/stock')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Actualizar stock de un producto (Propietario o ADMIN)',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Stock actualizado correctamente',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'ID o stock inválido',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Token ausente, inválido o vencido',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Solo el propietario o un ADMIN puede actualizar el stock',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Producto no encontrado',
+  })
+  updateStock(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateStockDto: UpdateStockDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.productosService.updateStock(id, updateStockDto, user);
   }
 }

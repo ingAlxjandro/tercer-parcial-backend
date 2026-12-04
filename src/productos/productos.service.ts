@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { UpdateStockDto } from './dto/update-stock.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CategoriasService } from '../categorias/categorias.service';
@@ -86,6 +87,20 @@ export class ProductosService {
 
     await this.productoRepository.remove(producto);
     return { message: `Producto con ID ${id} eliminado correctamente` };
+  }
+
+    async updateStock(
+      id: number,
+      updateStockDto: UpdateStockDto,
+      currentUser: AuthenticatedUser,
+    ): Promise<Producto> {
+      const producto = await this.findOne(id);
+
+      this.verifyOwnershipOrAdmin(producto, currentUser);
+
+      producto.stock = updateStockDto.stock;
+
+      return this.productoRepository.save(producto);
   }
 
   private verifyOwnershipOrAdmin(
